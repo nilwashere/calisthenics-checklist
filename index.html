@@ -133,7 +133,7 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
 <script>
 {
-const VERSION=9,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
+const VERSION=10,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const now=()=>add(new Date(),0),gap=(a,b)=>Math.round((a-b)/DAY),parse=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
@@ -159,7 +159,7 @@ function plan(d){
    :{k:'pull',n:'Pull-ups',c:'Full hang, chin over the bar, no swing. Rest 2 min.',s:Array([4,5,4,3][l-1]).fill([3,3,4,3][l-1]+' reps'),rest:120,rep:l<4&&w};
   return{t:'Push and pull',groups:[
    ['Warm-up',[{k:'warm',n:'Shoulders and wrists',c:'Circles and light stretches',s:['Done']}]],
-   ['Pull-ups first',[p,...(test?[]:[{k:'neg',n:'Slow negatives',c:'Jump or step to the top, lower for 5 seconds',s:['1','2']}]),{k:'row',n:'Table rows',c:'8-10 reps. Lie under the table, body straight, pull your chest to the edge. Check it can’t tip.',s:['1','2','3'],o:d<ABS}]],
+   ['Pull-ups first',[p,...(test?[]:[{k:'neg',n:'Slow negatives',c:'Jump or step to the top, lower for 5 seconds',s:['1','2']}]),{k:'row',n:'Backpack rows',c:'10-12 reps. Lean forward from the hips, back flat, pull the loaded bag to your hips, lower slowly.',s:['1','2','3'],o:d<ABS}]],
    ['100 pushups',PUSH.map(k=>({k,n:k[0].toUpperCase()+k.slice(1),...(half(d)?{c:'Each set: 5 normal, then 5 slow (3-5 s up)',s:['10','10'],rest:90}:{c:'10 normal, then 10 slow (3-5 s up)',s:['20']})})),1],
    ['Abs',[{k:'knee',n:'Hanging knee raises',c:'8-10 reps, lower slowly, no swing. Grip gone? Do lying leg raises.',s:['1','2','3'],o:d<ABS},{k:'plank',n:'Plank or hollow hold',c:'30-45 seconds each',s:['1','2','3']}]]]};
  }
