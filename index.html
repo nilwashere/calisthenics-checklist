@@ -63,6 +63,11 @@ h2{font-size:27px;margin:26px 0 8px}
 #water #salt[aria-pressed=true]{background:var(--pink);color:var(--deep)}
 #salt[aria-pressed=true]::before{content:"✓ "}
 ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:var(--ink)}
+#backup .tick{padding-inline:16px}
+#box{flex-basis:100%}#box label{display:block;font-weight:600}
+#box textarea{display:block;width:100%;margin-block:6px 10px;padding:10px;font:16px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--dim);border-radius:10px;resize:vertical}
+#box textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+#note{flex-basis:100%}#note:empty{display:none}
 #status{margin-top:20px;font-size:14px;color:var(--dim)}
 #rest{position:fixed;inset:auto 0 0;background:var(--pink);color:var(--deep);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(0);transition:transform .25s ease-out,visibility .25s}
 #rest.off{transform:translateY(100%);visibility:hidden}
@@ -96,6 +101,11 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <section id="water"><div class="top"><b class="n" id="litres">0 L of 3 L</b><button id="less" aria-label="Remove 250 ml">−</button><button id="more">+ 250 ml</button></div><div id="glass"></div><button id="salt" aria-pressed="false">Pinch of pink salt</button></section>
 <h2>Keep in mind</h2>
 <ul><li><b>Sharp or lingering joint pain</b> means back off. Drop the slow reps on diamonds first.</li><li><b>Every rep clean for 2 weeks?</b> Move to archer or pseudo-planche pushups.</li><li><b>Salt:</b> a pinch or two a day in total. Skip it with high blood pressure, kidney or heart problems.</li><li><b>Sundays</b> are rest and never break your streak.</li></ul>
+<h2>Your progress</h2>
+<section class="row" id="backup"><div><h3>Copy or restore</h3><p>Copy a code to keep as a backup or send to someone. Restoring adds to what’s here, and the newest change wins.</p></div>
+<div class="sets"><button class="tick" id="copy">Copy progress</button><button class="tick" id="openrestore" aria-expanded="false" aria-controls="box">Restore</button></div>
+<div id="box" hidden><label for="code">Progress code</label><textarea id="code" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="tick" id="restore">Restore this code</button></div>
+<p id="note" role="status"></p></section>
 <p id="status" role="status">Loading…</p>
 </main>
 <div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
@@ -142,7 +152,7 @@ function paint(){
   $('title').textContent=P.t;
   const date=sel.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   $('sub').textContent=date+(sel<START?', before you started':', week '+w);
-  $('list').innerHTML=(sel>today?'<p>This day hasn’t come yet. You can look, and tick it off on the day.</p>':'')+P.groups.map(g=>`<h2>${g[0]}</h2>`+g[1].map(e=>`<div class="row"><div><h3>${e.n}</h3><p>${e.c}</p></div><div class="sets">${e.s.map((x,n)=>`<button class="tick" id="t-${e.k}${n}" data-k="${e.k}${n}" ${e.rest?'data-rest':''} aria-label="${e.n}, set ${n+1}, ${x}">${x}</button>`).join('')}</div>${e.rep?`<button class="link" id="rep" data-r="r${e.rep}"></button>`:''}${e.max?'<div class="step"><span>Your new max</span><button id="maxless" data-m="-1" aria-label="One less">−</button><b class="n" id="max"></b><button id="maxmore" data-m="1" aria-label="One more">+</button></div>':''}</div>`).join('')).join('');
+  $('list').innerHTML=(sel>today?'<p>This day hasn’t come yet. You can look, and check it off on the day.</p>':'')+P.groups.map(g=>`<h2>${g[0]}</h2>`+g[1].map(e=>`<div class="row"><div><h3>${e.n}</h3><p>${e.c}</p></div><div class="sets">${e.s.map((x,n)=>`<button class="tick" id="t-${e.k}${n}" data-k="${e.k}${n}" ${e.rest?'data-rest':''} aria-label="${e.n}, set ${n+1}, ${x}">${x}</button>`).join('')}</div>${e.rep?`<button class="link" id="rep" data-r="r${e.rep}"></button>`:''}${e.max?'<div class="step"><span>Your new max</span><button id="maxless" data-m="-1" aria-label="One less">−</button><b class="n" id="max"></b><button id="maxmore" data-m="1" aria-label="One more">+</button></div>':''}</div>`).join('')).join('');
   const mon=add(sel,-((sel.getDay()+6)%7));
   $('week').innerHTML=`<button class="arr" id="prev" data-go="${id(add(sel,-7))}" aria-label="Week before">‹</button>`+[0,1,2,3,4,5,6].map(n=>{const d=add(mon,n);return`<button id="d${n}" data-go="${id(d)}" ${+d===+sel?'aria-current="date"':''} aria-label="${d.toDateString()}">${+d===+today?'Today':d.toLocaleDateString(undefined,{weekday:'short'})}<b class="n">${d.getDate()}</b><i></i></button>`}).join('')+`<button class="arr" id="next" data-go="${id(add(sel,7))}" aria-label="Week after">›</button>`;
  }
@@ -172,9 +182,9 @@ const say=t=>$('status').textContent=t;
 async function check(){
  let ok=false;
  try{localStorage.setItem(KEY+'-test','1');ok=localStorage.getItem(KEY+'-test')==='1';localStorage.removeItem(KEY+'-test')}catch{}
- if(!ok){say('This browser can’t save your ticks. Turn off private browsing and try again.');return}
+ if(!ok){say('This browser can’t save your progress. Turn off private browsing and try again.');return}
  const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
- const where=app?'Ticks are saved on this phone.':'On iPhone, tap Share, then Add to Home Screen, and tick from that icon. It keeps its own ticks.';
+ const where=app?'Your progress is saved on this phone.':'On iPhone, tap Share, then Add to Home Screen, and check things off in that app. It keeps its own progress.';
  say(where);
  try{navigator.storage?.persist?.()}catch{}
  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;say('Ready to use offline. '+where)}catch{say('Needs internet to open for now. '+where)}
@@ -187,6 +197,32 @@ function count(){
 }
 function rest(){end=Date.now()+12e4;$('rest').className='';clearInterval(tick);tick=setInterval(count,250);count()}
 function stop(){clearInterval(tick);$('rest').className='off'}
+const note=t=>$('note').textContent=t;
+function toggle(on){$('box').hidden=!on;$('openrestore').setAttribute('aria-expanded',on)}
+async function copy(){
+ const code='WORKOUT1'+JSON.stringify(log);
+ let ok=false;
+ try{await navigator.clipboard.writeText(code);ok=true}catch{}
+ if(!ok){toggle(true);$('code').value=code;$('code').focus();$('code').select();try{ok=document.execCommand('copy')}catch{}if(ok){$('code').value='';toggle(false)}}
+ note(ok?'Copied. Paste it somewhere safe, like Notes.':'Couldn’t copy by itself. Select the code above and copy it.');
+}
+function restore(){
+ const raw=$('code').value,i=raw.indexOf('WORKOUT1{'),j=raw.lastIndexOf('}');
+ let d=null;
+ try{d=JSON.parse(raw.slice(i+8,j+1))}catch{}
+ if(i<0||!d){note('That isn’t a full progress code. Copy it again and paste all of it.');return}
+ let n=0;
+ for(const k of Object.keys(d)){
+  if(!/^(\d{4}-\d\d-\d\d|plan)$/.test(k)||!d[k]||typeof d[k]!=='object')continue;
+  for(const e of Object.keys(d[k])){
+   const v=Number(d[k][e]?.v),t=Math.min(Number(d[k][e]?.t),Date.now());
+   if(!/^[a-z]+\d*$/.test(e)||!(v>=0)||!(t>0)||t<=(log[k]?.[e]?.t||0))continue;
+   (log[k]??={})[e]={v,t};n++;
+  }
+ }
+ store();paint();$('code').value='';toggle(false);
+ note(n?'Restored. Your days and streak are up to date.':'Nothing new in that code. You already have all of it.');
+}
 $('glass').innerHTML='<i></i>'.repeat(12);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -200,6 +236,9 @@ document.addEventListener('click',e=>{
  else if(b.id==='salt')put(i,'salt',get(i,'salt')?0:1);
  else if(b.id==='add'){end=Math.max(end,Date.now())+3e4;count()}
  else if(b.id==='skip')stop();
+ else if(b.id==='copy')copy();
+ else if(b.id==='openrestore'){const on=$('box').hidden;toggle(on);note('');if(on)$('code').focus()}
+ else if(b.id==='restore')restore();
 });
 function roll(){const n=now();if(+n!==+today){if(+sel===+today)sel=n;today=n;paint()}}
 document.addEventListener('visibilitychange',roll);setInterval(roll,60000);
