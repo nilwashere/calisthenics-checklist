@@ -114,7 +114,7 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
 <script>
 {
-const VERSION=6,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
+const VERSION=7,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const now=()=>add(new Date(),0),gap=(a,b)=>Math.round((a-b)/DAY),parse=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
@@ -138,7 +138,7 @@ function plan(d){
    :{k:'pull',n:'Pull-ups',c:'Full hang, chin over the bar, no swing. Rest 2 min.',s:Array([4,5,4,3][l-1]).fill([3,3,4,3][l-1]+' reps'),rest:120,rep:l<4&&w};
   return{t:'Push and pull',groups:[
    ['Warm-up',[{k:'warm',n:'Shoulders and wrists',c:'Circles and light stretches',s:['Done']}]],
-   ['Pull-ups first',[p,...(test?[]:[{k:'neg',n:'Slow negatives',c:'Jump or step to the top, lower for 5 seconds',s:['1','2']}])]],
+   ['Pull-ups first',[p,...(test?[]:[{k:'neg',n:'Slow negatives',c:'Jump or step to the top, lower for 5 seconds',s:['1','2']}]),{k:'row',n:'Table rows',c:'8-10 reps. Lie under the table, body straight, pull your chest to the edge. Check it can’t tip.',s:['1','2','3'],o:d<ABS}]],
    ['100 pushups',PUSH.map(k=>({k,n:k[0].toUpperCase()+k.slice(1),...(half(d)?{c:'Each set: 5 normal, then 5 slow (3-5 s up)',s:['10','10'],rest:90}:{c:'10 normal, then 10 slow (3-5 s up)',s:['20']})})),1],
    ['Abs',[{k:'knee',n:'Hanging knee raises',c:'8-10 reps, lower slowly, no swing. Grip gone? Do lying leg raises.',s:['1','2','3'],o:d<ABS},{k:'plank',n:'Plank or hollow hold',c:'30-45 seconds each',s:['1','2','3']}]]]};
  }
@@ -148,8 +148,8 @@ function plan(d){
    {k:'wallhs',n:'Chest-to-wall handstand',c:'15-20 seconds, push tall, squeeze your abs. Too hard? Pike hold with feet on a chair.',s:['1','2','3','4'],o:1},
    {k:'lsit',n:'Tucked L-sit',c:'8-10 seconds, arms locked, knees tucked. Too hard? Keep one foot lightly on the floor.',s:['1','2','3','4'],o:1},
    {k:'fold',n:'Forward fold and pike stretch',c:'30 seconds each time',s:['1','2']}]],
-  ['Hills',[{k:'hill',n:'Hill laps',c:'Jog up, go easy on the way down',s:Array(w>3?4:3).fill(0).map((_,i)=>'Lap '+(i+1))}]],
-  ['Legs',[{k:'squat',n:'Squats',c:'3 sets of 20',s:['20','20','20']},{k:'lunge',n:'Lunges',c:'3 sets, 10 each leg',s:['10 + 10','10 + 10','10 + 10']},{k:'calf',n:'Calf raises',c:'3 sets of 15, slow',s:['15','15','15']}]],
+  ['Hills',[{k:'legwarm',n:'Leg warm-up',c:'2-3 minutes of brisk walking and leg swings',s:['Done']},{k:'hill',n:'Hill laps',c:'Jog up, go easy on the way down',s:Array(w>3?4:3).fill(0).map((_,i)=>'Lap '+(i+1))}]],
+  ['Legs',[{k:'squat',n:'Squats',c:'3 sets of 20',s:['20','20','20']},{k:'lunge',n:'Lunges',c:'3 sets, 10 each leg',s:['10 + 10','10 + 10','10 + 10']},{k:'bridge',n:'Single-leg glute bridges',c:'3 sets, 10 each leg, squeeze at the top',s:['10 + 10','10 + 10','10 + 10']},{k:'calf',n:'Calf raises',c:'3 sets of 15, slow',s:['15','15','15']}]],
   ['Abs',[{k:'sideplank',n:'Side plank',c:'2 sets, 20-30 seconds each side',s:['1','2']}]],
   ['Optional',[{k:'easy',n:'Easy pushups',c:'40-50 at normal speed, none slow',s:['Done'],o:1}]]]};
 }
