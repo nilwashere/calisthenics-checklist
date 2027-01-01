@@ -114,7 +114,7 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
 <script>
 {
-const VERSION=5,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
+const VERSION=6,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const now=()=>add(new Date(),0),gap=(a,b)=>Math.round((a-b)/DAY),parse=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
@@ -143,9 +143,14 @@ function plan(d){
    ['Abs',[{k:'knee',n:'Hanging knee raises',c:'8-10 reps, lower slowly, no swing. Grip gone? Do lying leg raises.',s:['1','2','3'],o:d<ABS},{k:'plank',n:'Plank or hollow hold',c:'30-45 seconds each',s:['1','2','3']}]]]};
  }
  return{t:'Hills and legs',groups:[
+  ['Handstand work first',[
+   {k:'wrist',n:'Wrist warm-up',c:'2 minutes. Wrists ache? Skip the handstands and L-sits, the day still counts.',s:['Done']},
+   {k:'wallhs',n:'Chest-to-wall handstand',c:'15-20 seconds, push tall, squeeze your abs. Too hard? Pike hold with feet on a chair.',s:['1','2','3','4'],o:1},
+   {k:'lsit',n:'Tucked L-sit',c:'8-10 seconds, arms locked, knees tucked. Too hard? Keep one foot lightly on the floor.',s:['1','2','3','4'],o:1},
+   {k:'fold',n:'Forward fold and pike stretch',c:'30 seconds each time',s:['1','2']}]],
   ['Hills',[{k:'hill',n:'Hill laps',c:'Jog up, go easy on the way down',s:Array(w>3?4:3).fill(0).map((_,i)=>'Lap '+(i+1))}]],
   ['Legs',[{k:'squat',n:'Squats',c:'3 sets of 20',s:['20','20','20']},{k:'lunge',n:'Lunges',c:'3 sets, 10 each leg',s:['10 + 10','10 + 10','10 + 10']},{k:'calf',n:'Calf raises',c:'3 sets of 15, slow',s:['15','15','15']}]],
-  ['Abs',[{k:'legraise',n:'Lying leg raises',c:'3 sets of 10, lower back pressed into the floor',s:['10','10','10']},{k:'sideplank',n:'Side plank',c:'2 sets, 20-30 seconds each side',s:['1','2']}]],
+  ['Abs',[{k:'sideplank',n:'Side plank',c:'2 sets, 20-30 seconds each side',s:['1','2']}]],
   ['Optional',[{k:'easy',n:'Easy pushups',c:'40-50 at normal speed, none slow',s:['Done'],o:1}]]]};
 }
 function prog(d){let a=0,b=0;const i=id(d);for(const g of plan(d).groups)for(const e of g[1])if(!e.o)e.s.forEach((_,n)=>{b++;a+=get(i,e.k+n)?1:0});return b?a/b:0}
