@@ -61,6 +61,15 @@ h2{font-size:27px;margin:26px 0 8px}
 #glass{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}
 #glass i{height:30px;border-radius:3px 3px 7px 7px;background:#245360;transition:background .2s}
 #glass .on{background:var(--water)}
+#protein{background:#40301a;border-radius:14px;padding:14px}
+#protein .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#grams{font-size:34px;flex:1}
+#protein button:not(.link){background:#5c4726;font-weight:600;padding-inline:14px}
+#bar{height:14px;border-radius:7px;background:#5c4726;overflow:hidden;margin:12px 0}
+#bar i{display:block;height:100%;width:100%;background:#ffd98a;transform-origin:left;transform:scaleX(0);transition:transform .25s ease-out}
+#foods button{font-size:15px;line-height:1.2;text-align:left}
+#foods small{display:block;font-size:13px;font-weight:500;color:#e9cf9f}
+#pundo{color:#ffd98a}#protein .step{margin-top:10px}
 #water #salt[aria-pressed=true]{background:var(--pink);color:var(--deep)}
 #salt[aria-pressed=true]::before{content:"✓ "}
 ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:var(--ink)}
@@ -101,6 +110,12 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <section id="list"></section>
 <h2>Water</h2>
 <section id="water"><div class="top"><b class="n" id="litres">0 L of 3 L</b><button id="less" aria-label="Remove 250 ml">−</button><button id="more">+ 250 ml</button></div><div id="glass"></div><button id="salt" aria-pressed="false">Pinch of pink salt</button></section>
+<h2>Protein</h2>
+<section id="protein"><div class="top"><b class="n" id="grams">0 g of 120 g</b><button id="pless" data-p="-5" aria-label="Remove 5 grams">−</button><button id="pmore" data-p="5">+ 5 g</button></div>
+<div id="bar"><i></i></div>
+<div class="sets" id="foods"></div>
+<button class="link" id="pundo" hidden></button>
+<div class="step"><span>Daily goal</span><button id="gless" data-g="-5" aria-label="Lower the goal by 5 grams">−</button><b class="n" id="goal"></b><button id="gmore" data-g="5" aria-label="Raise the goal by 5 grams">+</button></div></section>
 <h2>Keep in mind</h2>
 <ul><li><b>Sharp or lingering joint pain</b> means back off. Drop the slow reps on diamonds first.</li><li><b>Every rep clean for 2 weeks?</b> Move to archer or pseudo-planche pushups.</li><li><b>Salt:</b> a pinch or two a day in total. Skip it with high blood pressure, kidney or heart problems.</li><li><b>Sundays</b> are rest and never break your streak.</li></ul>
 <h2>Your progress</h2>
@@ -114,7 +129,7 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
 <script>
 {
-const VERSION=7,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
+const VERSION=8,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),ABS=new Date(2027,0,2),DAY=864e5;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const now=()=>add(new Date(),0),gap=(a,b)=>Math.round((a-b)/DAY),parse=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
@@ -124,6 +139,8 @@ const get=(d,k)=>log[d]?.[k]?.v||0;
 const weekOf=d=>Math.floor(gap(d,START)/7)+1;
 const level=w=>{let n=w;for(let i=1;i<w;i++)if(get('plan','r'+i))n--;return n};
 
+const FOODS=[['3 eggs',18],['Meat or fish, 4 oz',35],['Greek yogurt, 1 cup',20],['Oats, 1 cup dry',10],['Milk, 1 cup',8],['Rice, 1 cup cooked',4],['Nuts, handful',6],['Can of tuna',22]];
+let added=[];
 const PUSH=['diamond','decline','wide','regular','incline'];
 let splits=[];
 const half=d=>{const i=id(d);for(let n=splits.length-1;n>=0;n--)if(splits[n]<=i)return !!get(splits[n],'split');return false};
@@ -177,6 +194,11 @@ function paint(){
  $('litres').textContent=ml/1000+' L of 3 L';
  [...$('glass').children].forEach((e,n)=>e.className=ml>=(n+1)*250?'on':'');
  $('more').disabled=!on;$('less').disabled=!on||!ml;$('salt').disabled=!on;$('salt').setAttribute('aria-pressed',!!get(i,'salt'));
+ const g=get(i,'protein'),goal=get('plan','protein')||120,last=added.length&&added[added.length-1].d===i?added[added.length-1]:null;
+ $('grams').textContent=g+' g of '+goal+' g';$('goal').textContent=goal+' g';
+ $('bar').firstElementChild.style.transform=`scaleX(${Math.min(1,g/goal)})`;
+ for(const b of document.querySelectorAll('[data-p]'))b.disabled=!on||(b.id==='pless'&&!g);
+ $('pundo').hidden=!last||!on;$('pundo').textContent=last?`Undo ${last.g>0?'+':'−'}${Math.abs(last.g)} g`:'';
  const t=$('trail'),p=t.getPointAtLength(t.getTotalLength()*(sel.getDay()?prog(sel):0)*.96);
  $('run').style.transform=`translate(${p.x}px,${p.y}px)`;
  let streak=0,count=0,push=0,run=true;
@@ -233,6 +255,16 @@ function swap(){
  }
  stop();put(i,'split',on?1:0);$('split').focus({preventScroll:true});
 }
+function eat(g){
+ const i=id(sel),had=get(i,'protein'),v=Math.max(0,had+g);
+ if(v===had)return;
+ added.push({d:i,g:v-had});put(i,'protein',v);
+}
+function uneat(){
+ const a=added.pop();
+ put(a.d,'protein',Math.max(0,get(a.d,'protein')-a.g));
+ if($('pundo').hidden)$('pmore').focus({preventScroll:true});
+}
 const note=t=>$('note').textContent=t;
 function toggle(on){$('box').hidden=!on;$('openrestore').setAttribute('aria-expanded',on)}
 async function copy(){
@@ -259,15 +291,19 @@ function restore(){
  store();paint();$('code').value='';toggle(false);
  note(n?'Restored. Your days and streak are up to date.':'Nothing new in that code. You already have all of it.');
 }
+$('foods').innerHTML=FOODS.map((f,n)=>`<button id="food${n}" data-p="${f[1]}">${f[0]}<small>+${f[1]} g</small></button>`).join('');
 $('glass').innerHTML='<i></i>'.repeat(12);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const i=id(sel),D=b.dataset;
- if(D.go){const f=b.id;sel=parse(D.go);paint();(f==='prev'||f==='next'?$(f):document.querySelector('#week [aria-current]')).focus({preventScroll:true})}
+ if(D.go){added=[];const f=b.id;sel=parse(D.go);paint();(f==='prev'||f==='next'?$(f):document.querySelector('#week [aria-current]')).focus({preventScroll:true})}
  else if(D.k){const v=get(i,D.k)?0:1;put(i,D.k,v);if(D.rest){const next=[...document.querySelectorAll(`[data-rest="${D.rest}"]`)].some(x=>x.getAttribute('aria-pressed')==='false');v&&next?rest(+D.rest):stop()}}
  else if(b.id==='split')swap();
  else if(D.r)put('plan',D.r,get('plan',D.r)?0:1);
  else if(D.m)put(i,'max',Math.max(1,(get(i,'max')||5)+ +D.m));
+ else if(D.p)eat(+D.p);
+ else if(b.id==='pundo')uneat();
+ else if(D.g)put('plan','protein',Math.min(300,Math.max(40,(get('plan','protein')||120)+ +D.g)));
  else if(b.id==='more')put(i,'water',get(i,'water')+250);
  else if(b.id==='less')put(i,'water',Math.max(0,get(i,'water')-250));
  else if(b.id==='salt')put(i,'salt',get(i,'salt')?0:1);
