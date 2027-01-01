@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Calisthenics checklist</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f28f82">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--bg:#1d1115;--card:#2a1a1f;--ctl:#3a262c;--ink:#fff1ec;--dim:#cbaaa4;--pink:#ffa793;--deep:#2b0f16;--water:#8fdcec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;min-width:44px;border-radius:10px;touch-action:manipulation;transition:background .12s,color .12s,transform .1s}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;transform:none}
+h1,h2,h3,b.n{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}
+.wrap{max-width:720px;margin:auto;padding-inline:16px}
+header{position:relative;height:clamp(250px,36vw,430px);background:#f59a88;color:var(--deep);overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;padding-top:18px}
+h1{font-size:clamp(38px,8vw,52px);max-width:7em}
+header p{font-weight:600}
+#run{transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+#week{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr)) 30px;gap:3px;margin:14px -8px}
+#week button{min-width:0;padding:6px 0;line-height:1.2;font-size:13px;color:var(--dim)}
+#week b{display:block;font-size:18px;color:var(--ink)}
+#week i{display:block;height:5px;margin:5px 5px 0;border-radius:3px;background:var(--ctl);overflow:hidden}
+#week i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--pink)}
+#week [aria-current]{background:var(--ctl)}
+#week .arr{font-size:24px}
+.stats{display:flex;justify-content:space-between;gap:12px;margin-bottom:22px}
+.stats div{flex:1;color:var(--dim);font-size:14px}
+.stats b{display:block;font-size:34px;color:var(--ink)}
+h2{font-size:27px;margin:26px 0 8px}
+.row{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.row>div:first-child{flex:1 1 180px}
+.row h3{font-size:21px}
+.row p{color:var(--dim);font-size:15px}
+.sets{display:flex;gap:6px;flex-wrap:wrap}
+.tick{background:var(--ctl);min-width:50px;min-height:48px;font-weight:600}
+.tick[aria-pressed=true]{background:var(--pink);color:var(--deep)}
+.tick[aria-pressed=true]::before{content:"✓ "}
+.link{flex-basis:100%;text-align:left;color:var(--pink);font-weight:500;padding:0}
+.link[aria-pressed=true]{color:var(--ink)}
+.step{display:flex;align-items:center;gap:10px;flex-basis:100%}
+.step button{background:var(--ctl);font-size:22px}
+.step b{font-size:26px;min-width:1.5em;text-align:center}
+#water{background:#143640;border-radius:14px;padding:14px}
+#water .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#water b.n{font-size:34px;flex:1}
+#water button{background:#245360;font-weight:600;padding-inline:14px}
+#glass{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}
+#glass i{height:30px;border-radius:3px 3px 7px 7px;background:#245360;transition:background .2s}
+#glass .on{background:var(--water)}
+#water #salt[aria-pressed=true]{background:var(--pink);color:var(--deep)}
+#salt[aria-pressed=true]::before{content:"✓ "}
+ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:var(--ink)}
+#status{margin-top:20px;font-size:14px;color:var(--dim)}
+#rest{position:fixed;inset:auto 0 0;background:var(--pink);color:var(--deep);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(0);transition:transform .25s ease-out,visibility .25s}
+#rest.off{transform:translateY(100%);visibility:hidden}
+#rest div{max-width:688px;margin:auto;display:flex;align-items:center;gap:8px}
+#rest span{flex:1;font-weight:600}#rest b{font-size:32px;margin-right:8px;font-variant-numeric:tabular-nums}
+#rest button{background:var(--deep);color:var(--ink);padding-inline:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 720 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f28f82"/><stop offset="1" stop-color="#ffd0b5"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h720v260H0z"/>
+<circle cx="452" cy="82" r="40" fill="#fff0dc"/>
+<path fill="#e57d78" d="M0 165C90 120 150 150 230 165S370 110 450 130 620 90 720 130V260H0z"/>
+<path fill="#a8414f" d="M0 215C100 185 170 205 250 190S420 105 520 105 650 165 720 150V260H0z"/>
+<path fill="#842c3d" d="M520 105C490 140 540 170 500 200S560 240 540 260H720V150C650 165 590 105 520 105z"/>
+<path id="trail" fill="none" stroke="#ffd0b5" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" d="M178 200C200 199 225 195 250 190 330 174 420 105 520 105"/>
+<path d="M520 105V72" stroke="#2b0f16" stroke-width="3"/><path d="M520 72l22 8-22 8z" fill="#fff1ec"/>
+<path fill="#1d1115" d="M0 245C140 215 260 250 400 238S620 225 720 242V261H0z"/>
+<g id="run" fill="none" stroke="#2b0f16" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="-34" r="5" fill="#2b0f16" stroke="none"/><path d="M3-27L-2-14 6-8 3 0M-2-14L-7-6-14-5M2-25L-7-22-10-16M2-25L8-19 14-22"/></g>
+</svg>
+<div class="wrap"><h1 id="title">Today</h1><p id="sub"></p></div>
+</header>
+<main class="wrap">
+<nav id="week" aria-label="Pick a day"></nav>
+<div class="stats"><div><b class="n" id="streak">0</b>day streak</div><div><b class="n" id="count">0</b>workouts done</div><div><b class="n" id="push">0</b>pushups logged</div></div>
+<section id="list"></section>
+<h2>Water</h2>
+<section id="water"><div class="top"><b class="n" id="litres">0 L of 3 L</b><button id="less" aria-label="Remove 250 ml">−</button><button id="more">+ 250 ml</button></div><div id="glass"></div><button id="salt" aria-pressed="false">Pinch of pink salt</button></section>
+<h2>Keep in mind</h2>
+<ul><li><b>Sharp or lingering joint pain</b> means back off. Drop the slow reps on diamonds first.</li><li><b>Every rep clean for 2 weeks?</b> Move to archer or pseudo-planche pushups.</li><li><b>Salt:</b> a pinch or two a day in total. Skip it with high blood pressure, kidney or heart problems.</li><li><b>Sundays</b> are rest and never break your streak.</li></ul>
+<p id="status" role="status">Loading…</p>
+</main>
+<div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),DAY=864e5;
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const now=()=>add(new Date(),0),gap=(a,b)=>Math.round((a-b)/DAY),parse=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+let log={},today=now(),sel=today,sig='',end=0,tick=0;
+try{log=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const get=(d,k)=>log[d]?.[k]?.v||0;
+const weekOf=d=>Math.floor(gap(d,START)/7)+1;
+const level=w=>{let n=w;for(let i=1;i<w;i++)if(get('plan','r'+i))n--;return n};
+
+// k = id, n = name, c = cue, s = labels for each set, o = optional
+function plan(d){
+ const w=Math.max(1,weekOf(d)),g=d.getDay();
+ if(!g)return{t:'Rest day',groups:[['Recover',[{k:'walk',n:'Walk or stretch',c:'Easy, as long as you like',s:['Done'],o:1}]]]};
+ if(g%2){
+  const l=level(w),test=l===4&&g===5;
+  const p=test?{k:'pull',n:'Pull-up max test',c:'One set, as many clean reps as you can',s:['Done'],max:1}
+   :l>4?{k:'pull',n:'Pull-ups',c:'4 sets, stop 1-2 reps before failure. Rest 2 min.',s:['Set 1','Set 2','Set 3','Set 4'],rest:1}
+   :{k:'pull',n:'Pull-ups',c:'Full hang, chin over the bar, no swing. Rest 2 min.',s:Array([4,5,4,3][l-1]).fill([3,3,4,3][l-1]+' reps'),rest:1,rep:l<4&&w};
+  return{t:'Push and pull',groups:[
+   ['Warm-up',[{k:'warm',n:'Shoulders and wrists',c:'Circles and light stretches',s:['Done']}]],
+   ['Pull-ups first',[p,...(test?[]:[{k:'neg',n:'Slow negatives',c:'Jump or step to the top, lower for 5 seconds',s:['1','2']}])]],
+   ['100 pushups',['Diamond','Decline','Wide','Regular','Incline'].map(n=>({k:n.toLowerCase(),n,c:'10 normal, then 10 slow (3-5 s up)',s:['20']}))],
+   ['Core',[{k:'plank',n:'Plank or hollow hold',c:'30-45 seconds each',s:['1','2','3']}]]]};
+ }
+ return{t:'Hills and legs',groups:[
+  ['Hills',[{k:'hill',n:'Hill laps',c:'Jog up, go easy on the way down',s:Array(w>3?4:3).fill(0).map((_,i)=>'Lap '+(i+1))}]],
+  ['Legs',[{k:'squat',n:'Squats',c:'3 sets of 20',s:['20','20','20']},{k:'lunge',n:'Lunges',c:'3 sets, 10 each leg',s:['10 + 10','10 + 10','10 + 10']},{k:'calf',n:'Calf raises',c:'3 sets of 15, slow',s:['15','15','15']}]],
+  ['Optional',[{k:'easy',n:'Easy pushups',c:'40-50 at normal speed, none slow',s:['Done'],o:1}]]]};
+}
+function prog(d){let a=0,b=0;const i=id(d);for(const g of plan(d).groups)for(const e of g[1])if(!e.o)e.s.forEach((_,n)=>{b++;a+=get(i,e.k+n)?1:0});return b?a/b:0}
+const open=()=>sel<=today&&sel>=START;
+
+function paint(){
+ const P=plan(sel),i=id(sel),on=open(),w=weekOf(sel),l=w>0?level(w):0;
+ const s=i+id(today)+l+on;
+ if(s!==sig){
+  sig=s;
+  $('title').textContent=P.t;
+  const date=sel.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('sub').textContent=date+(sel<START?', before you started':', week '+w);
+  $('list').innerHTML=(sel>today?'<p>This day hasn’t come yet. You can look, and tick it off on the day.</p>':'')+P.groups.map(g=>`<h2>${g[0]}</h2>`+g[1].map(e=>`<div class="row"><div><h3>${e.n}</h3><p>${e.c}</p></div><div class="sets">${e.s.map((x,n)=>`<button class="tick" id="t-${e.k}${n}" data-k="${e.k}${n}" ${e.rest?'data-rest':''} aria-label="${e.n}, set ${n+1}, ${x}">${x}</button>`).join('')}</div>${e.rep?`<button class="link" id="rep" data-r="r${e.rep}"></button>`:''}${e.max?'<div class="step"><span>Your new max</span><button id="maxless" data-m="-1" aria-label="One less">−</button><b class="n" id="max"></b><button id="maxmore" data-m="1" aria-label="One more">+</button></div>':''}</div>`).join('')).join('');
+  const mon=add(sel,-((sel.getDay()+6)%7));
+  $('week').innerHTML=`<button class="arr" id="prev" data-go="${id(add(sel,-7))}" aria-label="Week before">‹</button>`+[0,1,2,3,4,5,6].map(n=>{const d=add(mon,n);return`<button id="d${n}" data-go="${id(d)}" ${+d===+sel?'aria-current="date"':''} aria-label="${d.toDateString()}">${+d===+today?'Today':d.toLocaleDateString(undefined,{weekday:'short'})}<b class="n">${d.getDate()}</b><i></i></button>`}).join('')+`<button class="arr" id="next" data-go="${id(add(sel,7))}" aria-label="Week after">›</button>`;
+ }
+ for(const b of document.querySelectorAll('[data-k]')){b.setAttribute('aria-pressed',!!get(i,b.dataset.k));b.disabled=!on}
+ const r=$('rep');if(r){const v=!!get('plan',r.dataset.r);r.setAttribute('aria-pressed',v);r.textContent=v?'Repeating these sets next week. Undo':'Missed reps? Repeat these sets next week';r.disabled=!on}
+ if($('max')){$('max').textContent=get(i,'max')||5;$('maxless').disabled=$('maxmore').disabled=!on}
+ for(const b of document.querySelectorAll('#week [id^=d]'))b.lastElementChild.style.setProperty('--p',prog(parse(b.dataset.go))*100+'%');
+ const ml=get(i,'water');
+ $('litres').textContent=ml/1000+' L of 3 L';
+ [...$('glass').children].forEach((e,n)=>e.className=ml>=(n+1)*250?'on':'');
+ $('more').disabled=!on;$('less').disabled=!on||!ml;$('salt').disabled=!on;$('salt').setAttribute('aria-pressed',!!get(i,'salt'));
+ const t=$('trail'),p=t.getPointAtLength(t.getTotalLength()*(sel.getDay()?prog(sel):0)*.96);
+ $('run').style.transform=`translate(${p.x}px,${p.y}px)`;
+ let streak=0,count=0,push=0,run=true;
+ for(let d=today;d>=START;d=add(d,-1)){
+  const k=id(d);
+  for(const n of['diamond0','decline0','wide0','regular0','incline0'])if(get(k,n))push+=20;
+  if(get(k,'easy0'))push+=40;
+  if(!d.getDay())continue;
+  if(prog(d)===1){count++;if(run)streak++}else if(+d!==+today)run=false;
+ }
+ $('streak').textContent=streak;$('count').textContent=count;$('push').textContent=push;
+}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
+function put(d,k,v){(log[d]??={})[k]={v,t:Date.now()};store();paint()}
+const say=t=>$('status').textContent=t;
+async function check(){
+ let ok=false;
+ try{localStorage.setItem(KEY+'-test','1');ok=localStorage.getItem(KEY+'-test')==='1';localStorage.removeItem(KEY+'-test')}catch{}
+ if(!ok){say('This browser can’t save your ticks. Turn off private browsing and try again.');return}
+ const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ const where=app?'Ticks are saved on this phone.':'On iPhone, tap Share, then Add to Home Screen, and tick from that icon. It keeps its own ticks.';
+ say(where);
+ try{navigator.storage?.persist?.()}catch{}
+ try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;say('Ready to use offline. '+where)}catch{say('Needs internet to open for now. '+where)}
+}
+function count(){
+ const s=Math.ceil((end-Date.now())/1000);
+ $('clock').textContent=s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Go';
+ $('restmsg').textContent=s>0?'Rest':'Next set';
+ if(s<=-8)stop();
+}
+function rest(){end=Date.now()+12e4;$('rest').className='';clearInterval(tick);tick=setInterval(count,250);count()}
+function stop(){clearInterval(tick);$('rest').className='off'}
+$('glass').innerHTML='<i></i>'.repeat(12);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const i=id(sel),D=b.dataset;
+ if(D.go){const f=b.id;sel=parse(D.go);paint();(f==='prev'||f==='next'?$(f):document.querySelector('#week [aria-current]')).focus({preventScroll:true})}
+ else if(D.k){const v=get(i,D.k)?0:1;put(i,D.k,v);if('rest'in D){const next=[...document.querySelectorAll('[data-rest]')].some(x=>x.getAttribute('aria-pressed')==='false');v&&next?rest():stop()}}
+ else if(D.r)put('plan',D.r,get('plan',D.r)?0:1);
+ else if(D.m)put(i,'max',Math.max(1,(get(i,'max')||5)+ +D.m));
+ else if(b.id==='more')put(i,'water',get(i,'water')+250);
+ else if(b.id==='less')put(i,'water',Math.max(0,get(i,'water')-250));
+ else if(b.id==='salt')put(i,'salt',get(i,'salt')?0:1);
+ else if(b.id==='add'){end=Math.max(end,Date.now())+3e4;count()}
+ else if(b.id==='skip')stop();
+});
+function roll(){const n=now();if(+n!==+today){if(+sel===+today)sel=n;today=n;paint()}}
+document.addEventListener('visibilitychange',roll);setInterval(roll,60000);
+paint();check();
+}
+</script>
+</body>
+</html>
