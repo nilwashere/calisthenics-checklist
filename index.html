@@ -69,6 +69,7 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 #box textarea{display:block;width:100%;margin-block:6px 10px;padding:10px;font:16px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--dim);border-radius:10px;resize:vertical}
 #box textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #note{flex-basis:100%}#note:empty{display:none}
+#ver{font-size:14px;color:var(--dim)}
 #status{margin-top:20px;font-size:14px;color:var(--dim)}
 #rest{position:fixed;inset:auto 0 0;background:var(--pink);color:var(--deep);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(0);transition:transform .25s ease-out,visibility .25s}
 #rest.off{transform:translateY(100%);visibility:hidden}
@@ -108,11 +109,12 @@ ul{margin:0;padding-left:20px;color:var(--dim)}li{margin-bottom:8px}li b{color:v
 <div id="box" hidden><label for="code">Progress code</label><textarea id="code" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="tick" id="restore">Restore this code</button></div>
 <p id="note" role="status"></p></section>
 <p id="status" role="status">Loading…</p>
+<p id="ver"></p>
 </main>
 <div id="rest" class="off"><div><b class="n" id="clock">2:00</b><span id="restmsg">Rest</span><button id="add">+30 s</button><button id="skip">Skip</button></div></div>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),DAY=864e5;
+const VERSION=4,$=i=>document.getElementById(i),KEY='calisthenics-log',START=new Date(2027,0,1),DAY=864e5;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const now=()=>add(new Date(),0),gap=(a,b)=>Math.round((a-b)/DAY),parse=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
@@ -184,6 +186,21 @@ function paint(){
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
 function put(d,k,v){(log[d]??={})[k]={v,t:Date.now()};store();paint()}
 const say=t=>$('status').textContent=t;
+let looking=false;
+async function update(){
+ if(looking||!navigator.onLine)return;
+ looking=true;
+ try{
+  const a=await fetch('./',{cache:'no-store'});
+  const t=await a.clone().text(),v=+(t.match(/const VERSION=(\d+)/)?.[1]||0);
+  if(a.ok&&v>VERSION&&sessionStorage.getItem('updated')!==String(v)){
+   for(const n of await caches.keys())if(n.startsWith('workout-'))await(await caches.open(n)).put('./',a.clone());
+   if(end>Date.now()||!$('box').hidden)note('An update is ready. It shows the next time you open the app.');
+   else{sessionStorage.setItem('updated',v);location.reload()}
+  }
+ }catch{}
+ looking=false;
+}
 async function check(){
  let ok=false;
  try{localStorage.setItem(KEY+'-test','1');ok=localStorage.getItem(KEY+'-test')==='1';localStorage.removeItem(KEY+'-test')}catch{}
@@ -201,7 +218,7 @@ function count(){
  if(s<=-8)stop();
 }
 function rest(s){end=Date.now()+s*1000;$('rest').className='';clearInterval(tick);tick=setInterval(count,250);count()}
-function stop(){clearInterval(tick);$('rest').className='off'}
+function stop(){clearInterval(tick);end=0;$('rest').className='off'}
 function swap(){
  const i=id(sel),on=!half(sel),t=Date.now(),d=log[i]??={};
  for(const n of PUSH){
@@ -255,8 +272,8 @@ document.addEventListener('click',e=>{
  else if(b.id==='restore')restore();
 });
 function roll(){const n=now();if(+n!==+today){if(+sel===+today)sel=n;today=n;paint()}}
-document.addEventListener('visibilitychange',roll);setInterval(roll,60000);
-paint();check();
+document.addEventListener('visibilitychange',()=>{roll();if(!document.hidden)update()});setInterval(roll,60000);
+paint();check();update();$('ver').textContent='Version '+VERSION;
 }
 </script>
 </body>
